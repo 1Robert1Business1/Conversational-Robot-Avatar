@@ -1,11 +1,13 @@
 """Chat with the avatar, in a terminal or through Furhat's virtual robot."""
 
 import argparse
+import logging
 import os
 import re
 import sys
 
 import openai
+from urllib3.exceptions import HTTPError
 
 GESTURES = {
     "happy": "BigSmile",
@@ -21,7 +23,6 @@ GESTURES = {
     "thanks": "Nod",
     "sorry": "BrowFrown",
 }
-POSITIVE = {"happy", "good"}
 STOP_WORDS = {"exit", "quit", "stop"}
 MAX_EXCHANGES = 10
 SYSTEM = {
@@ -48,6 +49,7 @@ class FurhatRobot:
         from furhat_remote_api import FurhatRemoteAPI
 
         self.furhat = FurhatRemoteAPI(host)
+        logging.getLogger("urllib3").setLevel(logging.ERROR)  # hide its retry warnings
 
     def listen(self):
         return self.furhat.listen().message or ""
@@ -61,14 +63,13 @@ class FurhatRobot:
 
 def choose_gesture(reply):
     """Return the gesture for the first keyword in the robot's own reply, or None."""
-    words = re.findall(r"[a-z']+", reply.lower().replace("\u2019", "'"))
-    for i, word in enumerate(words):
-        if word not in GESTURES:
-            continue
-        negated = any(w in ("not", "never") or w.endswith("n't") for w in words[max(0, i - 2) : i])
-        if word in POSITIVE and negated:
-            continue
-        return GESTURES[word]
+    for clause in re.split(r"[.,;:!?]", reply.lower().replace("\u2019", "'")):
+        words = re.findall(r"[a-z']+", clause)
+        for i, word in enumerate(words):
+            before = words[max(0, i - 2) : i]
+            negated = any(w in ("not", "never") or w.endswith("n't") for w in before)
+            if word in GESTURES and not negated:
+                return GESTURES[word]
     return None
 
 
@@ -132,6 +133,8 @@ def main(argv=None):
         run(robot, chat)
     except (KeyboardInterrupt, EOFError):
         print()
+    except HTTPError:
+        sys.exit(f"Can't reach Furhat at {args.host}. Is it running?")
 
 
 if __name__ == "__main__":

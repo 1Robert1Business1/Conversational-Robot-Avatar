@@ -71,6 +71,8 @@ def test_keeps_only_the_last_ten_exchanges():
         ("That isn't very good", None),
         ("That isn\u2019t good", None),
         ("I was never happy there", None),
+        ("Don't be sad", None),
+        ("Don't be sad, that is good", "Smile"),
         ("I know the answer", None),
         ("The goods arrived", None),
         ("Goodbye", "Wink"),
@@ -105,3 +107,10 @@ def test_missing_key_exits_with_one_line(monkeypatch):
     with pytest.raises(SystemExit) as stop:
         ac.main(["--model", "any"])
     assert "OPENAI_API_KEY" in str(stop.value) and "\n" not in str(stop.value)
+
+
+def test_furhat_not_running_exits_with_one_line(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "any")
+    with pytest.raises(SystemExit) as stop:
+        ac.main(["--model", "any", "--robot", "furhat", "--host", "127.0.0.1"])
+    assert "Can't reach Furhat" in str(stop.value) and "\n" not in str(stop.value)

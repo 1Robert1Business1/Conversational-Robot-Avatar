@@ -2,7 +2,7 @@
 
 ## Overview
 
-For my MSc dissertation I built a virtual robot that looks like me and can hold a spoken conversation. The face is a 3D model made from photos of my own head. It runs on Furhat's virtual robot, and ChatGPT writes the replies.
+For my [MSc dissertation](docs/dissertation-public.pdf) I built a virtual robot that looks like me and can hold a spoken conversation. The face is a 3D model made from photos of my own head. It runs on Furhat's virtual robot, and ChatGPT writes the replies.
 
 ![The finished avatar on Furhat's virtual robot](docs/images/avatar-final.png)
 
@@ -24,9 +24,13 @@ No physical robot was available, so everything here ran in Furhat's desktop soft
 
 ## Key Results
 
-- The finished avatar ran Furhat's built-in gestures, including smiling, angry and sad faces.
+- The finished avatar ran Furhat's built-in gestures, including smiling, angry and sad faces, shown below.
 - It answered open questions by text and by voice.
 - I judged the results by eye. There was no user study, and I didn't measure response times.
+
+| Smiling | Angry | Sad |
+|---|---|---|
+| ![Avatar smiling](docs/images/big-smile.png) | ![Avatar looking angry](docs/images/express-anger.png) | ![Avatar looking sad](docs/images/express-sad.png) |
 
 ## What I Fixed In 2026
 
