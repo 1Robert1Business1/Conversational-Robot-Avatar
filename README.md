@@ -99,4 +99,4 @@ python -m pytest
 
 ## Note
 
-Photos of my face are removed from the public dissertation. I also tried the face-building steps on two stock photos, which aren't included because of their licence. Figures 1 to 7 in the dissertation come from other sources and belong to their owners. The MIT licence covers the code only, not the dissertation, the pictures or my likeness.
+Photos of my face are removed from the public dissertation. I also tried the face-building steps on two stock photos, which aren't included because of their licence. Figures 1 to 7 in the dissertation come from other sources and belong to their owners. Figure 4 and its caption are from Rosalie Yu's [Photographic Knitting Club](https://knittingclub.rosalieyu.com/photogrammetry). The MIT licence covers the code only, not the dissertation, the pictures or my likeness.
