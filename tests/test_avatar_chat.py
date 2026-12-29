@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import openai
 import pytest
+from swagger_client.rest import ApiException
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 import avatar_chat as ac
@@ -93,6 +94,83 @@ def test_failed_call_is_not_remembered():
     robot = talk(client, "first", "second")
     assert ac.APOLOGY in robot.said
     assert client.sent[1][1:] == ["second"]
+
+
+def chat_reply(**fields):
+    return SimpleNamespace(choices=[SimpleNamespace(**fields)])
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        "<html>Welcome</html>",
+        [],
+        SimpleNamespace(choices=[]),
+        SimpleNamespace(choices=None),
+        chat_reply(message=None),
+        chat_reply(message=SimpleNamespace(content=None)),
+        ValueError("not JSON"),
+    ],
+)
+def test_unexpected_response_gets_an_apology_and_the_chat_goes_on(response):
+    client = FakeClient()
+    answers = [response, chat_reply(message=SimpleNamespace(content="Hello."))]
+
+    def create(model, messages):
+        client.sent.append([m["content"] for m in messages])
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    client.chat.completions.create = create
+    robot = talk(client, "first", "second")
+    assert robot.said[1:] == [ac.APOLOGY, "Hello.", "Goodbye!"]
+    assert client.sent[1][1:] == ["second"]
+
+
+class RefusingFurhat:
+    """Stands in for the Furhat library and refuses the named action."""
+
+    def __init__(self, refuses):
+        self.refuses = refuses
+        self.heard = ["hello", "stop"]
+        self.said = []
+
+    def act(self, action):
+        if action == self.refuses:
+            raise ApiException(status=500, reason="Refused")
+
+    def listen(self):
+        self.act("listen")
+        return SimpleNamespace(message=self.heard.pop(0))
+
+    def say(self, text, blocking):
+        self.act("say")
+        self.said.append(text)
+
+    def gesture(self, name):
+        self.act("gesture")
+
+
+def talk_through_furhat(monkeypatch, furhat):
+    monkeypatch.setenv("OPENAI_API_KEY", "any")
+    monkeypatch.setattr("furhat_remote_api.FurhatRemoteAPI", lambda host: furhat)
+    monkeypatch.setattr(ac.openai, "OpenAI", lambda: FakeClient("That is good news."))
+    ac.main(["--model", "any", "--robot", "furhat"])
+
+
+def test_refused_gesture_is_skipped(monkeypatch):
+    furhat = RefusingFurhat("gesture")
+    talk_through_furhat(monkeypatch, furhat)
+    assert furhat.said[1:] == ["That is good news.", "Goodbye!"]
+
+
+@pytest.mark.parametrize("action", ["say", "listen"])
+def test_other_furhat_errors_exit_with_one_line(monkeypatch, action):
+    with pytest.raises(SystemExit) as stop:
+        talk_through_furhat(monkeypatch, RefusingFurhat(action))
+    assert "Furhat stopped the chat" in str(stop.value) and "\n" not in str(stop.value)
 
 
 def test_silence_is_ignored_and_stop_ends_the_chat():

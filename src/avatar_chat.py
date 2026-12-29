@@ -7,6 +7,7 @@ import re
 import sys
 
 import openai
+from swagger_client.rest import ApiException  # comes with furhat-remote-api
 from urllib3.exceptions import HTTPError
 
 GESTURES = {
@@ -58,7 +59,10 @@ class FurhatRobot:
         self.furhat.say(text=text, blocking=True)
 
     def gesture(self, name):
-        self.furhat.gesture(name=name)
+        try:
+            self.furhat.gesture(name=name)
+        except ApiException as error:
+            print(f"Furhat skipped the {name} gesture: {error.reason}", file=sys.stderr)
 
 
 def choose_gesture(reply):
@@ -86,10 +90,14 @@ class Chat:
             response = self.client.chat.completions.create(
                 model=self.model, messages=[SYSTEM, *self.history, user]
             )
+            reply = (response.choices[0].message.content or "").strip()
         except openai.OpenAIError as error:
             print(f"Chat service error: {error}", file=sys.stderr)
             return None
-        reply = (response.choices[0].message.content or "").strip()
+        except (AttributeError, IndexError, TypeError, ValueError):
+            # For example a web page, because OPENAI_BASE_URL points at the wrong address.
+            print("The chat service sent something that isn't a chat reply. Check its address.", file=sys.stderr)
+            return None
         if not reply:
             return None
         self.history += [user, {"role": "assistant", "content": reply}]
@@ -135,6 +143,8 @@ def main(argv=None):
         print()
     except HTTPError:
         sys.exit(f"Can't reach Furhat at {args.host}. Is it running?")
+    except ApiException as error:
+        sys.exit(f"Furhat stopped the chat with an error: {error.reason}")
 
 
 if __name__ == "__main__":
