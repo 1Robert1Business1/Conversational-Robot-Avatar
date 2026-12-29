@@ -55,9 +55,13 @@ Python · Furhat SDK · OpenAI API · Blender · Unity · ARKit · Blockly
 
 ## Reproduce
 
-You don't need a robot. The chat runs in your terminal, using OpenAI or a free local model. These commands are for PowerShell.
+You don't need a robot. The chat runs in your terminal, using OpenAI or a free local model. You need Python 3.10 or later and Git. These commands are for PowerShell.
 
 ```powershell
+git clone https://github.com/1Robert1Business1/Conversational-Robot-Avatar.git
+cd Conversational-Robot-Avatar
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
@@ -95,4 +99,4 @@ python -m pytest
 
 ## Note
 
-Photos of my face are removed from the public dissertation. I also tried the face-building steps on two stock photos, which aren't included because of their licence. The MIT licence covers the code only, not the dissertation, the pictures or my likeness.
+Photos of my face are removed from the public dissertation. I also tried the face-building steps on two stock photos, which aren't included because of their licence. Figures 1 to 7 in the dissertation come from other sources and belong to their owners. The MIT licence covers the code only, not the dissertation, the pictures or my likeness.
